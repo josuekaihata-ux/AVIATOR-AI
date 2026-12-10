@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AVIATOR AI</title>
+<title>AVIATOR AI ⭐</title>
 <style>
 body{background:#101827;color:white;font-family:Arial;text-align:center;padding:16px}
 h1{color:#ff5252}
@@ -13,29 +13,28 @@ button{background:#e63946;color:white;border:0;padding:14px;border-radius:9px;ma
 input,textarea{padding:12px;border-radius:8px;max-width:95%;margin:8px}
 textarea{width:90%;min-height:65px}
 img{max-width:100%;max-height:260px;margin:10px;border-radius:8px}
-#estado{color:#ffd166}
 </style>
 </head>
 <body>
+
 <h1>✈ AVIATOR AI ⭐</h1>
-<h3>Robô de análise estatística do Aviator</h3>
+<h3>Robô de análise e probabilidade</h3>
 
 <div class="box">
 <h3>📷 ANÁLISE POR FOTOGRAFIA</h3>
 <input type="file" id="foto" accept="image/*">
 <br>
-<img id="preview" hidden alt="Pré-visualização da fotografia">
+<img id="preview" hidden>
 <br>
 <button id="ler">LER FOTOGRAFIA</button>
 <p id="estado">Escolha uma captura de ecrã.</p>
 </div>
 
 <div class="box">
-<h3>✍️ MULTIPLICADORES RECONHECIDOS</h3>
-<p>Verifique os números e corrija se necessário:</p>
+<h3>✍️ MULTIPLICADORES</h3>
 <textarea id="dados" placeholder="Exemplo: 1.20, 2.50, 4.00"></textarea>
 <br>
-<button id="analisar">ANALISAR ESTATÍSTICAS</button>
+<button id="analisar">ANALISAR</button>
 </div>
 
 <div class="box" id="resultado">
@@ -43,110 +42,150 @@ Aguardando dados...
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
 <script>
 const foto=document.getElementById("foto");
 const preview=document.getElementById("preview");
 const estado=document.getElementById("estado");
 const dados=document.getElementById("dados");
+
+let imagemCarregada=null;
 let worker=null;
 
-foto.addEventListener("change",()=>{
-  const f=foto.files[0];
-  if(!f)return;
-  preview.src=URL.createObjectURL(f);
-  preview.hidden=false;
-  estado.textContent="Fotografia carregada. Agora toque em LER FOTOGRAFIA.";
+function carregarImagem(arquivo){
+ return new Promise((resolve,reject)=>{
+   const url=URL.createObjectURL(arquivo);
+   const img=new Image();
+
+   img.onload=()=>{
+     URL.revokeObjectURL(url);
+     resolve(img);
+   };
+
+   img.onerror=()=>{
+     URL.revokeObjectURL(url);
+     reject(new Error("Formato de imagem não suportado."));
+   };
+
+   img.src=url;
+ });
+}
+
+foto.addEventListener("change",async()=>{
+ const arquivo=foto.files[0];
+ if(!arquivo)return;
+
+ estado.textContent="A carregar fotografia...";
+
+ try{
+   imagemCarregada=await carregarImagem(arquivo);
+   preview.src=imagemCarregada.src;
+   preview.hidden=false;
+   estado.textContent="Fotografia carregada. Pode iniciar a leitura.";
+ }catch(e){
+   imagemCarregada=null;
+   estado.textContent=e.message;
+ }
 });
 
 async function prepararLeitor(){
-  if(worker)return worker;
-  if(!window.Tesseract)throw new Error("A biblioteca de leitura não carregou. Verifique a internet.");
-  worker=await Tesseract.createWorker("eng",1,{
-    workerPath:"https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js",
-    langPath:"https://tessdata.projectnaptha.com/4.0.0",
-    corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js",
-    logger:m=>{
-      if(m.status==="recognizing text"){
-        estado.textContent="A ler a imagem: "+Math.round((m.progress||0)*100)+"%";
-      }else if(m.status){
-        estado.textContent="A preparar leitor: "+m.status;
-      }
-    }
-  });
-  return worker;
+ if(worker)return worker;
+
+ if(!window.Tesseract){
+   throw new Error("Leitor não carregado. Verifique a internet.");
+ }
+
+ worker=await Tesseract.createWorker("eng");
+ return worker;
 }
 
-document.getElementById("ler").addEventListener("click",async()=>{
-  const f=foto.files[0];
-  if(!f){estado.textContent="Primeiro escolha uma fotografia.";return;}
-  const botao=document.getElementById("ler");
-  botao.disabled=true;
-  estado.textContent="A preparar a leitura. Aguarde...";
-  try{
-    const w=await prepararLeitor();
-    const imagem=await createImageBitmap(f);
-    const canvas=document.createElement("canvas");
-    const escala=Math.min(3,Math.max(1,1600/imagem.width));
-    canvas.width=imagem.width*escala;
-    canvas.height=imagem.height*escala;
-    const ctx=canvas.getContext("2d");
-    ctx.drawImage(imagem,0,0,canvas.width,canvas.height);
-    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
-    for(let i=0;i<pixels.data.length;i+=4){
-      const cinza=(pixels.data[i]+pixels.data[i+1]+pixels.data[i+2])/3;
-      const valor=cinza>155?255:0;
-      pixels.data[i]=valor;
-      pixels.data[i+1]=valor;
-      pixels.data[i+2]=valor;
-    }
-    ctx.putImageData(pixels,0,0);
-    const resultado=await w.recognize(canvas);
-    const texto=resultado.data.text;
-    const encontrados=texto.match(/\d{1,4}[.,]\d{1,3}\s*x?/gi)||[];
-    const numeros=encontrados.map(v=>parseFloat(
-      v.toLowerCase().replace("x","").replace(",",".")
-    )).filter(n=>Number.isFinite(n)&&n>=1&&n<=10000);
-    const unicos=numeros;
-    if(unicos.length<2){
-      estado.textContent="Não encontrei pelo menos dois multiplicadores. Tente uma captura mais nítida e aproximada.";
-    }else{
-      dados.value=unicos.map(n=>n.toFixed(2)).join(", ");
-      estado.textContent="Leitura concluída: "+unicos.length+" valores encontrados. Confira os números antes de analisar.";
-    }
-  }catch(e){
-    console.error(e);
-    estado.textContent="Falha na leitura: "+(e.message||"verifique a internet e tente novamente.");
-  }finally{
-    botao.disabled=false;
-  }
-});
+document.getElementById("ler").onclick=async()=>{
+ const arquivo=foto.files[0];
+ if(!arquivo){
+   estado.textContent="Escolha primeiro uma fotografia.";
+   return;
+ }
 
-document.getElementById("analisar").addEventListener("click",()=>{
-  const valores=dados.value.split(/[,;\s]+/)
-    .map(v=>parseFloat(v.replace(",", ".")))
-    .filter(n=>Number.isFinite(n)&&n>=1&&n<=10000);
-  const saida=document.getElementById("resultado");
-  if(valores.length<2){
-    saida.textContent="Introduza pelo menos dois multiplicadores válidos.";
-    return;
-  }
-  const media=valores.reduce((a,b)=>a+b,0)/valores.length;
-  const ordem=[...valores].sort((a,b)=>a-b);
-  const meio=Math.floor(ordem.length/2);
-  const mediana=ordem.length%2?ordem[meio]:(ordem[meio-1]+ordem[meio])/2;
-  const freq=x=>valores.filter(n=>n>=x).length;
-  const pct=x=>(freq(x)/valores.length*100).toFixed(1);
-  saida.innerHTML=
-    "<h2>📊 ANÁLISE ESTATÍSTICA</h2>"+
-    "<p>Jogadas analisadas: "+valores.length+"</p>"+
-    "<p>Média: "+media.toFixed(2)+"x</p>"+
-    "<p>Mediana: "+mediana.toFixed(2)+"x</p>"+
-    "<p>Resultados ≥ 2x: "+freq(2)+" ("+pct(2)+"%)</p>"+
-    "<p>Resultados ≥ 5x: "+freq(5)+" ("+pct(5)+"%)</p>"+
-    "<p>Resultados ≥ 10x: "+freq(10)+" ("+pct(10)+"%)</p>"+
-    "<h3>🟡 AGUARDAR</h3>"+
-    "<p>Os resultados anteriores não permitem prever a próxima rodada. Não existe sinal estatístico fiável de entrada ou saída.</p>";
-});
+ const botao=document.getElementById("ler");
+ botao.disabled=true;
+
+ try{
+   if(!imagemCarregada){
+     imagemCarregada=await carregarImagem(arquivo);
+   }
+
+   estado.textContent="A preparar leitor...";
+
+   const canvas=document.createElement("canvas");
+   const escala=Math.min(3,Math.max(1,1600/imagemCarregada.width));
+
+   canvas.width=imagemCarregada.naturalWidth*escala;
+   canvas.height=imagemCarregada.naturalHeight*escala;
+
+   const ctx=canvas.getContext("2d");
+   ctx.drawImage(imagemCarregada,0,0,canvas.width,canvas.height);
+
+   const w=await prepararLeitor();
+
+   estado.textContent="A reconhecer os números...";
+
+   const resultado=await w.recognize(canvas);
+   const texto=resultado.data.text;
+
+   const encontrados=texto.match(
+     /\b\d{1,4}[.,]\d{1,2}\s*x/gi
+   )||[];
+
+   const numeros=encontrados.map(v=>
+     parseFloat(v.toLowerCase().replace("x","").replace(",","."))
+   ).filter(n=>Number.isFinite(n)&&n>=1&&n<=10000);
+
+   if(numeros.length<2){
+     estado.textContent="Não encontrei dois multiplicadores. Tente uma imagem mais nítida.";
+   }else{
+     dados.value=numeros.map(n=>n.toFixed(2)).join(", ");
+     estado.textContent=numeros.length+" números encontrados. Confira antes de analisar.";
+   }
+
+ }catch(e){
+   estado.textContent="Erro: "+e.message;
+ }finally{
+   botao.disabled=false;
+ }
+};
+
+document.getElementById("analisar").onclick=()=>{
+ const valores=dados.value.split(/[,;\s]+/)
+ .map(v=>parseFloat(v.replace(",", ".")))
+ .filter(n=>Number.isFinite(n)&&n>=1);
+
+ const resultado=document.getElementById("resultado");
+
+ if(valores.length<2){
+   resultado.textContent="Introduza pelo menos dois valores.";
+   return;
+ }
+
+ const media=valores.reduce((a,b)=>a+b,0)/valores.length;
+ const ordenados=[...valores].sort((a,b)=>a-b);
+ const meio=Math.floor(ordenados.length/2);
+ const mediana=ordenados.length%2?
+ ordenados[meio]:(ordenados[meio-1]+ordenados[meio])/2;
+
+ const freq=x=>valores.filter(n=>n>=x).length;
+ const pct=x=>(freq(x)/valores.length*100).toFixed(1);
+
+ resultado.innerHTML=
+ "<h2>📊 ANÁLISE ESTATÍSTICA</h2>"+
+ "<p>Jogadas: "+valores.length+"</p>"+
+ "<p>Média: "+media.toFixed(2)+"x</p>"+
+ "<p>Mediana: "+mediana.toFixed(2)+"x</p>"+
+ "<p>Acima de 2x: "+pct(2)+"%</p>"+
+ "<p>Acima de 5x: "+pct(5)+"%</p>"+
+ "<p>Acima de 10x: "+pct(10)+"%</p>"+
+ "<h3>🟡 AGUARDAR</h3>"+
+ "<p>Os resultados anteriores não garantem nem preveem o próximo voo.</p>";
+};
 </script>
 </body>
 </html>
