@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AVIATOR AI</title>
+<style>
+body {
+  background: #101827;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+  padding: 20px;
+}
+h1 { color: #ff4545; }
+input, button {
+  padding: 14px;
+  margin: 8px;
+  border-radius: 8px;
+  border: none;
+  font-size: 16px;
+}
+button {
+  background: #e63946;
+  color: white;
+}
+.resultado {
+  background: #202e43;
+  padding: 18px;
+  border-radius: 12px;
+  margin-top: 20px;
+}
+</style>
+</head>
+<body>
+
+<h1>✈ AVIATOR AI</h1>
+<h3>Robô de análise estatística</h3>
+
+<p>Introduza os últimos multiplicadores:</p>
+
+<input id="dados" placeholder="Ex: 1.20, 2.50, 4.00">
+
+<br>
+<button onclick="analisar()">ANALISAR</button>
+
+<div class="resultado" id="resultado">
+  Aguardando dados...
+</div>
+
+<script>
+function analisar() {
+  let valores = document.getElementById("dados")
+  .value.split(",")
+  .map(Number)
+  .filter(n => Number.isFinite(n) && n > 0);
+
+  if (valores.length < 2) {
+    document.getElementById("resultado").innerHTML =
+    "Introduza pelo menos 2 valores válidos.";
+    return;
+  }
+
+  let media = valores.reduce((a,b) => a+b,0) / valores.length;
+  let ordenados = [...valores].sort((a,b) => a-b);
+  let mediana = ordenados[Math.floor(ordenados.length/2)];
+
+  let acima2 = valores.filter(n => n >= 2).length;
+  let acima5 = valores.filter(n => n >= 5).length;
+  let acima10 = valores.filter(n => n >= 10).length;
+
+  document.getElementById("resultado").innerHTML =
+  "<h2>📊 RESULTADOS</h2>" +
+  "Jogadas analisadas: " + valores.length + "<br><br>" +
+  "Média: " + media.toFixed(2) + "x<br><br>" +
+  "Mediana: " + mediana.toFixed(2) + "x<br><br>" +
+  "Resultados ≥ 2x: " + acima2 + "<br><br>" +
+  "Resultados ≥ 5x: " + acima5 + "<br><br>" +
+  "Resultados ≥ 10x: " + acima10 +
+  "<p>Análise histórica, não previsão de resultados.</p>";
+}
+</script>
+
+</body>
+</html>
