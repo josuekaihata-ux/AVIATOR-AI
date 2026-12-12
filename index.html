@@ -3,102 +3,111 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AVIATOR-AI</title>
 <style>
-body{font-family:Arial;background:#101827;color:white;padding:18px;margin:0}
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#101827;color:white;font-family:Arial,sans-serif}
 main{max-width:550px;margin:auto}
 h1{text-align:center;color:#36e6a0}
-.card{background:#1d2a3c;padding:17px;border-radius:13px;margin:15px 0}
-textarea,input{box-sizing:border-box;width:100%;padding:13px;margin:9px 0;border-radius:8px;border:1px solid #526078;background:#101827;color:white;font-size:16px}
-button{width:100%;padding:15px;background:#13bd81;color:#071b16;border:0;border-radius:9px;font-weight:bold;font-size:17px}
-.result{text-align:center;font-size:25px;font-weight:bold;padding:15px}
-.small{color:#b7c4d5;font-size:13px;line-height:1.5}
-.stat{font-size:21px;color:#36e6a0;font-weight:bold}
+.card{background:#1d2a3c;padding:18px;border-radius:14px;margin:16px 0}
+textarea,input{width:100%;padding:14px;margin:10px 0;border-radius:9px;border:1px solid #66758a;background:#101827;color:white;font-size:17px}
+button{width:100%;padding:15px;border:0;border-radius:9px;background:#19c58a;color:#071b16;font-weight:bold;font-size:17px;margin-top:10px}
+.result{text-align:center;font-size:27px;font-weight:bold;padding:18px}
+.stat{color:#36e6a0;font-size:22px;font-weight:bold}
+.small{color:#b9c5d5;font-size:13px;line-height:1.5}
+hr{border:0;border-top:1px solid #526078;margin:18px 0}
 </style>
 </head>
 <body>
 <main>
-<h1>AVIATOR-AI 🚀</h1>
-<p style="text-align:center">Analisador estatístico de multiplicadores</p>
+<h1>🚀 AVIATOR-AI</h1>
+<p style="text-align:center">Análise estatística de entrada e saída</p>
 
 <div class="card">
-<h3>1. Introduzir resultados</h3>
-<p class="small">Introduz os multiplicadores separados por espaços, vírgulas ou linhas.</p>
-<textarea id="numbers" rows="5" placeholder="1.25, 2.40, 1.10, 3.50, 5.20, 1.80, 2.10"></textarea>
+<h3>📊 RESULTADOS ANTERIORES</h3>
+<p class="small">Introduza os multiplicadores separados por vírgulas ou espaços.</p>
+<textarea id="numbers" rows="5" placeholder="1.20, 2.50, 1.05, 3.40, 5.00, 1.80"></textarea>
 
-<label>Alvo de saída desejado (x)</label>
-<input id="target" type="number" value="2" min="1.01" step="0.01">
+<label>🎯 Alvo de saída (x)</label>
+<input id="target" type="number" min="1.01" step="0.01" value="2">
 
-<button onclick="analyze()">ANALISAR RESULTADOS</button>
+<button onclick="analyze()">ANALISAR AGORA</button>
 </div>
 
 <div class="card" id="output">
-<h3>2. Resultado da análise</h3>
-<div class="result">À ESPERA DE DADOS</div>
+<h3>🤖 DECISÃO DO AVIATOR-AI</h3>
+<div class="result">À ESPERA DOS DADOS</div>
+<p>Introduza os resultados para começar.</p>
 </div>
 
 <div class="card">
-<h3>3. Como interpretar</h3>
-<p>🟢 Sinal histórico favorável: o alvo apareceu frequentemente nos dados.</p>
-<p>🟡 AGUARDAR: dados insuficientes ou sinal inconclusivo.</p>
-<p>🔴 NÃO ENTRAR: não há condições estatísticas suficientes para considerar uma entrada.</p>
+<h3>📈 COMO FUNCIONA</h3>
+<p>🟢 ENTRAR: frequência histórica elevada e amostra suficiente.</p>
+<p>🟡 AGUARDAR: poucos dados ou resultados inconclusivos.</p>
+<p>🔴 NÃO ENTRAR: frequência histórica baixa para o alvo escolhido.</p>
+</div>
+
+<div class="card">
+<h3>⚠️ IMPORTANTE</h3>
+<p class="small">As percentagens mostram quantas vezes o alvo foi atingido nos resultados introduzidos. Não são previsões da próxima rodada. Os resultados podem ser independentes e não existe entrada garantida.</p>
 </div>
 </main>
 
 <script>
 function analyze(){
  const raw=document.getElementById("numbers").value;
- const target=parseFloat(document.getElementById("target").value);
+ const target=Number(document.getElementById("target").value);
  const nums=raw.split(/[\s,;]+/)
- .map(Number)
- .filter(n=>Number.isFinite(n)&&n>=1.01);
+ .map(x=>Number(x.replace(",",".")))
+ .filter(x=>Number.isFinite(x)&&x>=1.01&&x<=1000000);
 
  const out=document.getElementById("output");
 
- if(nums.length<2 || !Number.isFinite(target)||target<1.01){
-  out.innerHTML="<h3>Resultado</h3><div class='result'>DADOS INVÁLIDOS</div><p>Introduz pelo menos dois multiplicadores válidos e um alvo superior a 1.00x.</p>";
-  return;
+ if(nums.length<2||!Number.isFinite(target)||target<1.01){
+ out.innerHTML="<h3>DECISÃO</h3><div class='result'>DADOS INVÁLIDOS</div><p>Introduza pelo menos dois multiplicadores válidos e um alvo correto.</p>";
+ return;
  }
 
- const hits=nums.filter(n=>n>=target).length;
+ const hits=nums.filter(x=>x>=target).length;
  const rate=hits/nums.length*100;
- const average=nums.reduce((a,b)=>a+b,0)/nums.length;
- const low=nums.filter(n=>n<1.5).length;
- const lowRate=low/nums.length*100;
+ const recent=nums.slice(-10);
+ const recentHits=recent.filter(x=>x>=target).length;
+ const recentRate=recentHits/recent.length*100;
+ const avg=nums.reduce((a,b)=>a+b,0)/nums.length;
 
  let signal="AGUARDAR";
  let color="#ffd166";
- let reason="A amostra ainda é pequena para uma avaliação mais estável.";
+ let reason="A amostra ainda é insuficiente para uma recomendação.";
 
- if(nums.length<20){
-  signal="AGUARDAR";
-  reason="Foram encontrados "+nums.length+" resultados. A análise é preliminar.";
- }else if(rate<40){
-  signal="NÃO ENTRAR";
-  color="#ff6464";
-  reason="O alvo foi atingido em menos de 40% dos resultados observados.";
- }else if(rate>=70){
-  signal="SINAL HISTÓRICO FAVORÁVEL";
-  color="#36e6a0";
-  reason="O alvo apareceu frequentemente na amostra, mas isso não prevê a próxima rodada.";
- }else{
-  signal="AGUARDAR";
-  reason="A frequência histórica não apresenta um sinal suficientemente forte.";
+ if(nums.length>=20){
+   if(rate<40){
+     signal="NÃO ENTRAR";
+     color="#ff6464";
+     reason="O alvo teve baixa frequência histórica nesta amostra.";
+   }else if(rate>=70 && recentRate>=60){
+     signal="ENTRAR";
+     color="#36e6a0";
+     reason="O alvo teve frequência histórica elevada na amostra total e nos últimos resultados. Isto não garante a próxima rodada.";
+   }else{
+     signal="AGUARDAR";
+     reason="Os indicadores históricos não são suficientemente consistentes.";
+   }
  }
 
  out.innerHTML=`
- <h3>Resultado da análise</h3>
+ <h3>🤖 DECISÃO DO AVIATOR-AI</h3>
  <div class="result" style="color:${color}">${signal}</div>
- <p>Resultados analisados: <span class="stat">${nums.length}</span></p>
- <p>Alvo escolhido: <span class="stat">${target.toFixed(2)}x</span></p>
- <p>Vezes em que o alvo foi atingido: <span class="stat">${hits}</span></p>
- <p>Frequência histórica do alvo: <span class="stat">${rate.toFixed(1)}%</span></p>
- <p>Média dos multiplicadores: <span class="stat">${average.toFixed(2)}x</span></p>
- <p>Resultados abaixo de 1.50x: <span class="stat">${lowRate.toFixed(1)}%</span></p>
+ <p>Multiplicadores analisados: <span class="stat">${nums.length}</span></p>
+ <p>Alvo de saída: <span class="stat">${target.toFixed(2)}x</span></p>
+ <p>Alvo atingido: <span class="stat">${hits} vezes</span></p>
+ <p>Frequência histórica total: <span class="stat">${rate.toFixed(1)}%</span></p>
+ <p>Frequência nos últimos ${recent.length}: <span class="stat">${recentRate.toFixed(1)}%</span></p>
+ <p>Média dos resultados: <span class="stat">${avg.toFixed(2)}x</span></p>
  <hr>
+ <b>ANÁLISE:</b>
  <p>${reason}</p>
- <p class="small">Esta análise descreve apenas os resultados introduzidos. Não representa a probabilidade da próxima rodada nem garante lucro.</p>`;
+ <p class="small">A frequência histórica não representa a probabilidade de sucesso da próxima jogada. Nenhuma entrada é garantida. Se os dados forem insuficientes, aguarde.</p>`;
 }
 </script>
 </body>
