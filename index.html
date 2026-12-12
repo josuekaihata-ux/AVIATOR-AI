@@ -5,59 +5,346 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AVIATOR-AI</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:18px;background:#101827;color:white;font-family:Arial,sans-serif}
+
+body{
+ margin:0;padding:18px;
+ background:#101827;color:white;
+ font-family:Arial,sans-serif
+}
+
 main{max-width:550px;margin:auto}
+
 h1{text-align:center;color:#36e6a0}
-.card{background:#1d2a3c;padding:18px;border-radius:14px;margin:16px 0}
-textarea,input{width:100%;padding:14px;margin:10px 0;border-radius:9px;border:1px solid #66758a;background:#101827;color:white;font-size:17px}
-button{width:100%;padding:15px;border:0;border-radius:9px;background:#19c58a;color:#071b16;font-weight:bold;font-size:17px;margin-top:10px}
-.result{text-align:center;font-size:27px;font-weight:bold;padding:18px}
-.stat{color:#36e6a0;font-size:22px;font-weight:bold}
-.small{color:#b9c5d5;font-size:13px;line-height:1.5}
-hr{border:0;border-top:1px solid #526078;margin:18px 0}
+
+.card{
+ background:#1d2a3c;padding:18px;
+ border-radius:14px;margin:16px 0
+}
+
+textarea,input{
+ width:100%;padding:14px;margin:10px 0;
+ border-radius:9px;border:1px solid #66758a;
+ background:#101827;color:white;font-size:17px
+}
+
+button{
+ width:100%;padding:15px;border:0;
+ border-radius:9px;background:#19c58a;
+ color:#071b16;font-weight:bold;
+ font-size:17px;margin-top:10px
+}
+
+.result{
+ text-align:center;font-size:27px;
+ font-weight:bold;padding:18px
+}
+
+.stat{
+ color:#36e6a0;font-size:22px;
+ font-weight:bold
+}
+
+.small{
+ color:#b9c5d5;font-size:13px;
+ line-height:1.5
+}
+
+hr{
+ border:0;border-top:1px solid #526078;
+ margin:18px 0
+}
+
+.image-area{
+ border:2px dashed #36e6a0;
+ border-radius:12px;
+ padding:16px;
+ text-align:center;
+ margin-top:15px
+}
+
+.image-area input{
+ font-size:14px;
+ border:0
+}
+
+#preview{
+ display:none;
+ width:100%;
+ max-height:300px;
+ object-fit:contain;
+ margin-top:15px;
+ border-radius:10px;
+ background:#101827
+}
+
+#ocrStatus{
+ color:#36e6a0;
+ font-size:14px;
+ margin-top:12px;
+ line-height:1.5
+}
+
+.secondary{
+ background:#33465e;
+ color:white
+}
 </style>
 </head>
+
 <body>
 <main>
+
 <h1>🚀 AVIATOR-AI</h1>
-<p style="text-align:center">Análise estatística de entrada e saída</p>
+<p style="text-align:center">
+Análise estatística de entrada e saída
+</p>
 
 <div class="card">
+
 <h3>📊 RESULTADOS ANTERIORES</h3>
-<p class="small">Introduza os multiplicadores separados por vírgulas ou espaços.</p>
-<textarea id="numbers" rows="5" placeholder="1.20, 2.50, 1.05, 3.40, 5.00, 1.80"></textarea>
+
+<p class="small">
+Introduza os multiplicadores separados por vírgulas ou espaços.
+</p>
+
+<textarea id="numbers" rows="5"
+placeholder="1.20, 2.50, 1.05, 3.40, 5.00, 1.80"></textarea>
 
 <label>🎯 Alvo de saída (x)</label>
-<input id="target" type="number" min="1.01" step="0.01" value="2">
 
-<button onclick="analyze()">ANALISAR AGORA</button>
+<input id="target" type="number"
+min="1.01" step="0.01" value="2">
+
+<button onclick="analyze()">
+ANALISAR AGORA
+</button>
+
+<!-- NOVA ÁREA DE LEITURA DE IMAGEM -->
+
+<div class="image-area">
+
+<h3>📷 LEITURA DE IMAGEM</h3>
+
+<p class="small">
+Carregue uma captura de ecrã do Aviator para identificar os multiplicadores.
+</p>
+
+<input
+type="file"
+id="imageInput"
+accept="image/*">
+
+<img id="preview" alt="Pré-visualização da imagem">
+
+<button onclick="readImage()">
+🔍 LER IMAGEM
+</button>
+
+<p id="ocrStatus">
+À espera de uma imagem.
+</p>
+
+<button class="secondary"
+onclick="useImageNumbers()"
+id="useNumbers"
+style="display:none">
+UTILIZAR NÚMEROS IDENTIFICADOS
+</button>
+
+</div>
+
 </div>
 
 <div class="card" id="output">
+
 <h3>🤖 DECISÃO DO AVIATOR-AI</h3>
+
 <div class="result">À ESPERA DOS DADOS</div>
+
 <p>Introduza os resultados para começar.</p>
+
 </div>
 
 <div class="card">
+
 <h3>📈 COMO FUNCIONA</h3>
+
 <p>🟢 ENTRAR: frequência histórica elevada e amostra suficiente.</p>
+
 <p>🟡 AGUARDAR: poucos dados ou resultados inconclusivos.</p>
+
 <p>🔴 NÃO ENTRAR: frequência histórica baixa para o alvo escolhido.</p>
+
 </div>
 
 <div class="card">
+
 <h3>⚠️ IMPORTANTE</h3>
-<p class="small">As percentagens mostram quantas vezes o alvo foi atingido nos resultados introduzidos. Não são previsões da próxima rodada. Os resultados podem ser independentes e não existe entrada garantida.</p>
+
+<p class="small">
+As percentagens mostram quantas vezes o alvo foi atingido nos resultados introduzidos. Não são previsões da próxima rodada. Os resultados podem ser independentes e não existe entrada garantida.
+</p>
+
 </div>
+
 </main>
 
+<!-- MOTOR DE LEITURA OCR -->
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
 <script>
+
+let recognizedNumbers = [];
+
+const imageInput = document.getElementById("imageInput");
+const preview = document.getElementById("preview");
+const ocrStatus = document.getElementById("ocrStatus");
+
+imageInput.addEventListener("change", function(){
+
+ const file = this.files[0];
+
+ recognizedNumbers = [];
+
+ document.getElementById("useNumbers").style.display="none";
+
+ if(!file) return;
+
+ if(!file.type.startsWith("image/")){
+   ocrStatus.textContent="Selecione um ficheiro de imagem válido.";
+   return;
+ }
+
+ const reader = new FileReader();
+
+ reader.onload = function(e){
+   preview.src=e.target.result;
+   preview.style.display="block";
+   ocrStatus.textContent="Imagem carregada. Pode iniciar a leitura.";
+ };
+
+ reader.readAsDataURL(file);
+
+});
+
+async function readImage(){
+
+ if(!preview.src){
+   ocrStatus.textContent="Primeiro carregue uma imagem.";
+   return;
+ }
+
+ if(typeof Tesseract === "undefined"){
+   ocrStatus.textContent="Motor de leitura indisponível. Verifique a internet e tente novamente.";
+   return;
+ }
+
+ const button=document.querySelector(".image-area button");
+
+ button.disabled=true;
+ button.textContent="A LER IMAGEM...";
+
+ ocrStatus.textContent="A preparar a leitura...";
+
+ try{
+
+   const result=await Tesseract.recognize(
+     preview.src,
+     "eng",
+     {
+       logger: function(info){
+         if(info.status==="recognizing text"){
+           ocrStatus.textContent=
+           "A analisar imagem: "+
+           Math.round(info.progress*100)+"%";
+         }
+       }
+     }
+   );
+
+   const text=result.data.text;
+
+   // Identificar multiplicadores no texto reconhecido
+   const matches=text.match(
+     /\b\d{1,5}(?:[.,]\d{1,3})?\s*x?\b/gi
+   ) || [];
+
+   recognizedNumbers=matches
+     .map(value=>Number(
+       value.replace(/[xX]/g,"").replace(",",".")
+     ))
+     .filter(value=>
+       Number.isFinite(value)&&
+       value>=1.01&&
+       value<=1000000
+     );
+
+   // Remover duplicados consecutivos
+   recognizedNumbers=recognizedNumbers.filter(
+     (value,index,array)=>
+       index===0||value!==array[index-1]
+   );
+
+   if(recognizedNumbers.length===0){
+
+     ocrStatus.textContent=
+     "Não foram encontrados multiplicadores. Experimente uma imagem mais nítida.";
+
+   }else{
+
+     ocrStatus.textContent=
+     "Leitura concluída! Multiplicadores identificados: "+
+     recognizedNumbers.length+
+     "\n\n"+
+     recognizedNumbers.map(n=>n.toFixed(2)+"x").join(", ");
+
+     document.getElementById("useNumbers").style.display="block";
+
+   }
+
+ }catch(error){
+
+   ocrStatus.textContent=
+   "Falha na leitura. Verifique a internet e tente outra imagem.";
+
+   console.error(error);
+
+ }finally{
+
+   button.disabled=false;
+   button.textContent="🔍 LER IMAGEM";
+
+ }
+
+}
+
+function useImageNumbers(){
+
+ if(recognizedNumbers.length===0) return;
+
+ document.getElementById("numbers").value=
+ recognizedNumbers.map(n=>n.toFixed(2)).join(", ");
+
+ document.getElementById("numbers").scrollIntoView({
+   behavior:"smooth",
+   block:"center"
+ });
+
+ ocrStatus.textContent=
+ "Multiplicadores transferidos! Agora carregue em ANALISAR AGORA.";
+
+}
+
+// ANÁLISE ESTATÍSTICA ORIGINAL
+
 function analyze(){
+
  const raw=document.getElementById("numbers").value;
  const target=Number(document.getElementById("target").value);
+
  const nums=raw.split(/[\s,;]+/)
  .map(x=>Number(x.replace(",",".")))
  .filter(x=>Number.isFinite(x)&&x>=1.01&&x<=1000000);
@@ -65,50 +352,99 @@ function analyze(){
  const out=document.getElementById("output");
 
  if(nums.length<2||!Number.isFinite(target)||target<1.01){
- out.innerHTML="<h3>DECISÃO</h3><div class='result'>DADOS INVÁLIDOS</div><p>Introduza pelo menos dois multiplicadores válidos e um alvo correto.</p>";
+
+ out.innerHTML=
+ "<h3>DECISÃO</h3><div class='result'>DADOS INVÁLIDOS</div><p>Introduza pelo menos dois multiplicadores válidos e um alvo correto.</p>";
+
  return;
+
  }
 
  const hits=nums.filter(x=>x>=target).length;
  const rate=hits/nums.length*100;
+
  const recent=nums.slice(-10);
  const recentHits=recent.filter(x=>x>=target).length;
  const recentRate=recentHits/recent.length*100;
+
  const avg=nums.reduce((a,b)=>a+b,0)/nums.length;
 
  let signal="AGUARDAR";
  let color="#ffd166";
- let reason="A amostra ainda é insuficiente para uma recomendação.";
+
+ let reason=
+ "A amostra ainda é insuficiente para uma recomendação.";
 
  if(nums.length>=20){
+
    if(rate<40){
+
      signal="NÃO ENTRAR";
      color="#ff6464";
-     reason="O alvo teve baixa frequência histórica nesta amostra.";
-   }else if(rate>=70 && recentRate>=60){
+
+     reason=
+     "O alvo teve baixa frequência histórica nesta amostra.";
+
+   }else if(rate>=70&&recentRate>=60){
+
      signal="ENTRAR";
      color="#36e6a0";
-     reason="O alvo teve frequência histórica elevada na amostra total e nos últimos resultados. Isto não garante a próxima rodada.";
+
+     reason=
+     "O alvo teve frequência histórica elevada na amostra total e nos últimos resultados. Isto não garante a próxima rodada.";
+
    }else{
+
      signal="AGUARDAR";
-     reason="Os indicadores históricos não são suficientemente consistentes.";
+
+     reason=
+     "Os indicadores históricos não são suficientemente consistentes.";
+
    }
+
  }
 
  out.innerHTML=`
+
  <h3>🤖 DECISÃO DO AVIATOR-AI</h3>
- <div class="result" style="color:${color}">${signal}</div>
- <p>Multiplicadores analisados: <span class="stat">${nums.length}</span></p>
- <p>Alvo de saída: <span class="stat">${target.toFixed(2)}x</span></p>
- <p>Alvo atingido: <span class="stat">${hits} vezes</span></p>
- <p>Frequência histórica total: <span class="stat">${rate.toFixed(1)}%</span></p>
- <p>Frequência nos últimos ${recent.length}: <span class="stat">${recentRate.toFixed(1)}%</span></p>
- <p>Média dos resultados: <span class="stat">${avg.toFixed(2)}x</span></p>
+
+ <div class="result" style="color:${color}">
+ ${signal}
+ </div>
+
+ <p>Multiplicadores analisados:
+ <span class="stat">${nums.length}</span></p>
+
+ <p>Alvo de saída:
+ <span class="stat">${target.toFixed(2)}x</span></p>
+
+ <p>Alvo atingido:
+ <span class="stat">${hits} vezes</span></p>
+
+ <p>Frequência histórica total:
+ <span class="stat">${rate.toFixed(1)}%</span></p>
+
+ <p>Frequência nos últimos ${recent.length}:
+ <span class="stat">${recentRate.toFixed(1)}%</span></p>
+
+ <p>Média dos resultados:
+ <span class="stat">${avg.toFixed(2)}x</span></p>
+
  <hr>
+
  <b>ANÁLISE:</b>
+
  <p>${reason}</p>
- <p class="small">A frequência histórica não representa a probabilidade de sucesso da próxima jogada. Nenhuma entrada é garantida. Se os dados forem insuficientes, aguarde.</p>`;
+
+ <p class="small">
+ A frequência histórica não representa a probabilidade de sucesso da próxima jogada. Nenhuma entrada é garantida. Se os dados forem insuficientes, aguarde.
+ </p>
+
+ `;
+
 }
+
 </script>
+
 </body>
 </html>
